@@ -1,5 +1,10 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="SOA-C03 practice for Azure engineers: questions that explain every option, Azure to AWS flashcards and mechanism diagrams.">
 <title>SOA-C03 Drill</title>
-<meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
@@ -29,7 +34,9 @@
   color-scheme: dark }
 
 * { box-sizing: border-box }
-body { background: var(--bg); color: var(--ink); font: 15px/1.55 var(--f-body); }
+[hidden] { display: none !important }
+:root { padding-bottom: env(safe-area-inset-bottom, 0px) }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.55 var(--f-body); }
 body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--surface) }
 a { color: var(--accent) }
 button { font: inherit; color: inherit }
@@ -169,6 +176,8 @@ svg .head { fill: currentColor } svg .head-acc { fill: var(--accent) }
 .loading { color: var(--muted); padding: 40px 0 }
 .confirm { display: flex; gap: 8px; align-items: center; flex-wrap: wrap }
 </style>
+</head>
+<body>
 
 <header class="top">
   <div class="top-in">
@@ -734,7 +743,8 @@ async function start(prev) {
   buildDeck();
   route();
 }
-window.claude?.hot?.snapshot?.(() => ({ session: S.session }));
-window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+start({});
 })();
 </script>
+</body>
+</html>
