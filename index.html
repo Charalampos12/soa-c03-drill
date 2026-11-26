@@ -1,0 +1,740 @@
+<title>SOA-C03 Drill</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+/* Layout: sticky console header + tabbed views; practice = filter rail beside one question card, stacking on phones. */
+:root {
+  --bg: #f3f6f6; --surface: #ffffff; --sunken: #e9efef; --ink: #14232a; --muted: #5a6b72; --line: #d5dfe1;
+  --accent: #0b7a73; --accent-ink: #ffffff; --accent-soft: #d9efec;
+  --azure: #2a62a6; --azure-soft: #e3ecf8;
+  --ok: #1d7f49; --ok-soft: #dff1e6; --bad: #b8402b; --bad-soft: #f8e3de; --warn: #9a6a14;
+  --f-display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --f-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --r: 10px;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0c1417; --surface: #131f23; --sunken: #0f191c; --ink: #e2ebed; --muted: #92a4ab; --line: #24363b;
+  --accent: #3cc3b6; --accent-ink: #062320; --accent-soft: #123532;
+  --azure: #7eaae6; --azure-soft: #17283d;
+  --ok: #52c487; --ok-soft: #12301f; --bad: #f0806a; --bad-soft: #3a1c16; --warn: #e0b35a;
+  color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0c1417; --surface: #131f23; --sunken: #0f191c; --ink: #e2ebed; --muted: #92a4ab; --line: #24363b;
+  --accent: #3cc3b6; --accent-ink: #062320; --accent-soft: #123532;
+  --azure: #7eaae6; --azure-soft: #17283d;
+  --ok: #52c487; --ok-soft: #12301f; --bad: #f0806a; --bad-soft: #3a1c16; --warn: #e0b35a;
+  color-scheme: dark }
+
+* { box-sizing: border-box }
+body { background: var(--bg); color: var(--ink); font: 15px/1.55 var(--f-body); }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--surface) }
+a { color: var(--accent) }
+button { font: inherit; color: inherit }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
+
+.top { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--surface); border-bottom: 1px solid var(--line) }
+.top-in { max-width: 1120px; margin: 0 auto; padding-block: 10px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex; align-items: center; gap: 12px 20px; flex-wrap: wrap }
+.brand { display: flex; align-items: baseline; gap: 10px; margin-right: auto }
+.brand h1 { font: 700 20px/1 var(--f-display); letter-spacing: -0.01em; margin: 0 }
+.brand span { font: 500 11px/1 var(--f-mono); color: var(--muted); letter-spacing: .06em; text-transform: uppercase }
+.tabs { display: flex; gap: 4px; background: var(--sunken); padding: 4px; border-radius: 999px; overflow-x: auto; max-width: 100% }
+.tabs a { text-decoration: none; color: var(--muted); font: 500 13px/1 var(--f-body); padding: 8px 14px; border-radius: 999px; white-space: nowrap }
+.tabs a[aria-current="page"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 2px rgb(0 0 0 / .12) }
+
+main { max-width: 1120px; margin: 0 auto; padding-block: 24px 64px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)) }
+.label { font: 500 11px/1.2 var(--f-mono); letter-spacing: .07em; text-transform: uppercase; color: var(--muted) }
+h2 { font: 600 24px/1.2 var(--f-display); margin: 0; text-wrap: balance }
+h3 { font: 600 17px/1.3 var(--f-display); margin: 0 }
+
+/* practice */
+.practice { display: grid; grid-template-columns: 270px minmax(0, 1fr); gap: 24px; align-items: start }
+@media (max-width: 860px) { .practice { grid-template-columns: minmax(0, 1fr) } }
+.rail { display: grid; gap: 18px; position: sticky; top: calc(env(safe-area-inset-top, 0px) + 76px) }
+@media (max-width: 860px) { .rail { position: static } }
+.rail details { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 14px 16px }
+.rail summary { cursor: pointer; font: 600 14px/1.3 var(--f-display); list-style: none; display: flex; justify-content: space-between }
+.rail summary::after { content: "+"; color: var(--muted) }
+.rail details[open] summary::after { content: "–" }
+.rail .group { display: grid; gap: 8px; margin-top: 14px }
+.chips { display: flex; flex-wrap: wrap; gap: 6px }
+.chip { border: 1px solid var(--line); background: var(--surface); color: var(--muted); border-radius: 999px; padding: 5px 10px; font: 500 12px/1 var(--f-mono); cursor: pointer }
+.chip[aria-pressed="true"] { background: var(--accent-soft); color: var(--ink); border-color: var(--accent) }
+.seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; background: var(--sunken); padding: 4px; border-radius: 8px }
+.seg button { border: 0; background: none; padding: 7px 4px; border-radius: 6px; font-size: 12.5px; color: var(--muted); cursor: pointer }
+.seg button[aria-pressed="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 2px rgb(0 0 0 / .1) }
+.btn { border: 1px solid var(--line); background: var(--surface); border-radius: 8px; padding: 10px 16px; font-weight: 600; cursor: pointer }
+.btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent) }
+.btn:disabled { opacity: .45; cursor: default }
+.hint { color: var(--muted); font-size: 12.5px; margin: 0 }
+select { font: inherit; border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 8px; padding: 8px 10px }
+
+.qcard { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: clamp(18px, 3vw, 32px); display: grid; gap: 20px; min-width: 0 }
+.qmeta { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center }
+.meter { height: 4px; background: var(--sunken); border-radius: 4px; overflow: hidden }
+.meter i { display: block; height: 100%; background: var(--accent); transition: width .3s }
+.qtext { font: 500 19px/1.45 var(--f-body); margin: 0; max-width: 68ch; text-wrap: pretty }
+.multi { color: var(--warn); font: 500 11px/1 var(--f-mono); letter-spacing: .06em; text-transform: uppercase; border: 1px solid currentColor; border-radius: 999px; padding: 4px 8px }
+.opts { display: grid; gap: 10px; list-style: none; margin: 0; padding: 0 }
+.opt { width: 100%; text-align: left; display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 12px; align-items: start; background: var(--surface); border: 1.5px solid var(--line); border-radius: var(--r); padding: 12px 14px; cursor: pointer; transition: border-color .15s, background .15s }
+.opt:hover:not([disabled]) { border-color: var(--accent) }
+.opt .key { font: 600 12px/26px var(--f-mono); width: 26px; height: 26px; text-align: center; border-radius: 6px; background: var(--sunken); color: var(--muted) }
+.opt[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft) }
+.opt[disabled] { cursor: default }
+.opt .why { display: block; margin-top: 8px; font-size: 13.5px; color: var(--muted); line-height: 1.5 }
+.opt .why b { font: 600 11px/1 var(--f-mono); letter-spacing: .06em; text-transform: uppercase; margin-right: 6px }
+.opt.right { border-color: var(--ok); background: var(--ok-soft) }
+.opt.right .key { background: var(--ok); color: var(--surface) }
+.opt.right .why b { color: var(--ok) }
+.opt.wrong { border-color: var(--bad); background: var(--bad-soft) }
+.opt.wrong .key { background: var(--bad); color: var(--surface) }
+.opt.wrong .why b { color: var(--bad) }
+.opt.other .why b { color: var(--muted) }
+.verdict { display: flex; align-items: center; gap: 10px; font: 600 16px/1.3 var(--f-display) }
+.verdict .dot { width: 10px; height: 10px; border-radius: 50% }
+.verdict.ok .dot { background: var(--ok) } .verdict.bad .dot { background: var(--bad) }
+.insight { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px }
+.insight > div { border-radius: var(--r); padding: 12px 14px; background: var(--sunken); min-width: 0 }
+.insight .az { background: var(--azure-soft) }
+.insight .az .label { color: var(--azure) }
+.insight p { margin: 6px 0 0; font-size: 14px }
+.conf { font: 500 11px/1 var(--f-mono); padding: 3px 7px; border-radius: 999px; border: 1px solid var(--line); margin-left: 6px }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between }
+.kbd { font: 500 11px/1 var(--f-mono); color: var(--muted) }
+.kbd kbd { border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; padding: 1px 5px; font: inherit }
+
+.summary { display: grid; gap: 18px }
+.score { font: 700 56px/1 var(--f-display); letter-spacing: -0.02em; font-variant-numeric: tabular-nums }
+.reslist { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px }
+.reslist li { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 8px; font-size: 14px }
+.reslist .m { font: 600 13px/1.5 var(--f-mono) }
+.reslist .m.ok { color: var(--ok) } .reslist .m.bad { color: var(--bad) }
+
+/* progress */
+.bars { display: grid; gap: 14px }
+.bar { display: grid; grid-template-columns: minmax(0, 220px) minmax(0, 1fr) 92px; gap: 12px; align-items: center }
+@media (max-width: 560px) { .bar { grid-template-columns: minmax(0, 1fr) 80px } .bar .track { grid-column: 1 / -1; order: 3 } }
+.track { height: 10px; background: var(--sunken); border-radius: 6px; position: relative; overflow: hidden }
+.track .cov { position: absolute; inset: 0 auto 0 0; background: var(--line) }
+.track .acc { position: absolute; inset: 0 auto 0 0; background: var(--accent) }
+.num { font: 500 13px/1.2 var(--f-mono); text-align: right; font-variant-numeric: tabular-nums }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: clamp(18px, 3vw, 28px); display: grid; gap: 18px; min-width: 0 }
+.stack { display: grid; gap: 24px }
+.legend { display: flex; gap: 16px; flex-wrap: wrap }
+.legend span { display: inline-flex; gap: 6px; align-items: center; font-size: 12.5px; color: var(--muted) }
+.legend i { width: 12px; height: 8px; border-radius: 2px; display: inline-block }
+
+/* cards */
+.cards { display: grid; gap: 18px; max-width: 640px; margin: 0 auto }
+.flash { perspective: 1200px; min-height: 260px; display: grid; border: 0; background: none; padding: 0; cursor: pointer; text-align: left }
+.flash .inner { position: relative; display: grid; transition: transform .45s; transform-style: preserve-3d }
+.flash.on .inner { transform: rotateY(180deg) }
+.face { grid-area: 1 / 1; backface-visibility: hidden; border-radius: 16px; padding: 28px; display: grid; align-content: center; gap: 12px; min-height: 260px; border: 1px solid var(--line) }
+.face.front { background: var(--azure-soft) }
+.face.front .label { color: var(--azure) }
+.face.back { background: var(--surface); transform: rotateY(180deg) }
+.face.back .label { color: var(--accent) }
+.term { font: 600 clamp(22px, 4vw, 30px)/1.2 var(--f-display); text-wrap: balance }
+.face p { margin: 0; color: var(--muted) }
+@media (prefers-reduced-motion: reduce) { .flash .inner, .meter i { transition: none } }
+
+/* concepts */
+.figs { display: grid; gap: 28px }
+figure { margin: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: clamp(16px, 3vw, 28px); display: grid; gap: 14px; min-width: 0; scroll-margin-top: 90px }
+figure .scroll { overflow-x: auto }
+figure svg { display: block; width: 100%; height: auto; min-width: 520px; max-width: 860px; margin: 0 auto; color: var(--ink) }
+figcaption { color: var(--muted); font-size: 14px; max-width: 75ch }
+figcaption b { color: var(--ink) }
+svg text { font-family: var(--f-body); font-size: 12px; fill: currentColor }
+svg .t-mono { font-family: var(--f-mono); font-size: 10.5px; fill: var(--muted) }
+svg .t-strong { font-weight: 600 }
+svg .box { fill: var(--surface); stroke: var(--line); stroke-width: 1.5 }
+svg .box-soft { fill: var(--sunken); stroke: var(--line); stroke-width: 1 }
+svg .zone { fill: none; stroke: var(--muted); stroke-width: 1; stroke-dasharray: 5 4 }
+svg .wire { stroke: currentColor; stroke-width: 1.5; fill: none }
+svg .wire-accent { stroke: var(--accent); stroke-width: 2; fill: none }
+svg .wire-dash { stroke: var(--accent); stroke-width: 2; fill: none; stroke-dasharray: 6 4 }
+svg .deny { fill: var(--bad-soft); stroke: var(--bad); stroke-width: 1.5 }
+svg .allow { fill: var(--ok-soft); stroke: var(--ok); stroke-width: 1.5 }
+svg .acc-box { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.5 }
+svg .az-box { fill: var(--azure-soft); stroke: var(--azure); stroke-width: 1.5 }
+svg .fill-acc { fill: var(--accent) }
+svg .fill-line { fill: var(--line) }
+svg .t-bad { fill: var(--bad) } svg .t-ok { fill: var(--ok) } svg .t-acc { fill: var(--accent) }
+svg .head { fill: currentColor } svg .head-acc { fill: var(--accent) }
+
+.loading { color: var(--muted); padding: 40px 0 }
+.confirm { display: flex; gap: 8px; align-items: center; flex-wrap: wrap }
+</style>
+
+<header class="top">
+  <div class="top-in">
+    <div class="brand"><h1>SOA-C03 Drill</h1><span>Azure → AWS</span></div>
+    <nav class="tabs" aria-label="Views">
+      <a href="#practice" data-view="practice">Practice</a>
+      <a href="#cards" data-view="cards">Flashcards</a>
+      <a href="#concepts" data-view="concepts">Concepts</a>
+      <a href="#progress" data-view="progress">Progress</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <!-- PRACTICE -->
+  <section id="v-practice" data-v="practice">
+    <div class="practice">
+      <aside class="rail" aria-label="Session settings">
+        <details id="filters" open>
+          <summary>Session</summary>
+          <div class="group">
+            <span class="label">Questions</span>
+            <div class="seg" id="mode" role="group" aria-label="Which questions">
+              <button type="button" data-mode="all" aria-pressed="true">All</button>
+              <button type="button" data-mode="unseen" aria-pressed="false">Unseen</button>
+              <button type="button" data-mode="mistakes" aria-pressed="false">Mistakes</button>
+            </div>
+          </div>
+          <div class="group">
+            <span class="label">Exam domain</span>
+            <div class="chips" id="domains"></div>
+          </div>
+          <div class="group">
+            <span class="label">Guide module</span>
+            <div class="chips" id="modules"></div>
+          </div>
+          <div class="group">
+            <label class="label" for="size">Session length</label>
+            <select id="size"><option value="5">5 questions</option><option value="10" selected>10 questions</option><option value="20">20 questions</option><option value="999">All matching</option></select>
+          </div>
+          <div class="group">
+            <button class="btn primary" id="start" type="button">Start session</button>
+            <p class="hint" id="poolinfo"></p>
+          </div>
+        </details>
+        <p class="hint">Every answer explains each option. Your progress stays in this browser.</p>
+      </aside>
+      <div id="stage" aria-live="polite"><p class="loading">Loading questions…</p></div>
+    </div>
+  </section>
+
+  <!-- FLASHCARDS -->
+  <section id="v-cards" data-v="cards" hidden>
+    <div class="cards">
+      <div class="actions">
+        <div><span class="label">Azure → AWS mappings</span><h2>Flashcards</h2></div>
+        <div class="confirm">
+          <label class="label" for="deck">Module</label>
+          <select id="deck"></select>
+          <button class="btn" id="shuffle" type="button">Shuffle</button>
+        </div>
+      </div>
+      <div class="meter"><i id="cardmeter" style="width:0%"></i></div>
+      <button class="flash" id="flash" type="button" aria-label="Flip card">
+        <div class="inner">
+          <div class="face front"><span class="label">In Azure you know</span><div class="term" id="f-front">…</div><p class="kbd">Tap or press <kbd>Space</kbd> to see the AWS side</p></div>
+          <div class="face back"><span class="label">In AWS it is</span><div class="term" id="f-back">…</div><p id="f-note"></p></div>
+        </div>
+      </button>
+      <div class="actions">
+        <span class="num" id="cardpos">0 / 0</span>
+        <div class="confirm">
+          <button class="btn" id="again" type="button">Review again</button>
+          <button class="btn primary" id="gotit" type="button">I knew it</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONCEPTS -->
+  <section id="v-concepts" data-v="concepts" hidden>
+    <div class="stack">
+      <div><span class="label">Mechanisms that decide many exam questions</span><h2>Concepts</h2></div>
+      <div class="figs">
+
+        <figure id="concept-iam-eval">
+          <h3>How AWS decides Allow or Deny</h3>
+          <div class="scroll">
+          <svg viewBox="0 0 560 470" role="img" aria-label="Policy evaluation: any explicit deny ends in deny; then SCPs and RCPs must allow; then an identity or resource policy must allow; then boundaries and session policies must allow; only then allow.">
+            <defs>
+              <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="head" d="M0,0 L10,5 L0,10 z"/></marker>
+            </defs>
+            <rect class="box-soft" x="60" y="14" width="250" height="38" rx="8"/>
+            <text x="185" y="38" text-anchor="middle" class="t-strong">API request (principal, action, resource)</text>
+            <line class="wire" x1="185" y1="52" x2="185" y2="86" marker-end="url(#ah)"/>
+
+            <rect class="box" x="60" y="88" width="250" height="52" rx="8"/>
+            <text x="185" y="110" text-anchor="middle" class="t-strong">Explicit Deny in any policy?</text>
+            <text x="185" y="128" text-anchor="middle" class="t-mono">SCP · RCP · identity · resource · boundary</text>
+
+            <rect class="box" x="60" y="174" width="250" height="52" rx="8"/>
+            <text x="185" y="196" text-anchor="middle" class="t-strong">SCPs and RCPs allow it?</text>
+            <text x="185" y="214" text-anchor="middle" class="t-mono">Organizations ceiling</text>
+
+            <rect class="box" x="60" y="260" width="250" height="52" rx="8"/>
+            <text x="185" y="282" text-anchor="middle" class="t-strong">Identity or resource policy allows?</text>
+            <text x="185" y="300" text-anchor="middle" class="t-mono">the only policies that grant</text>
+
+            <rect class="box" x="60" y="346" width="250" height="52" rx="8"/>
+            <text x="185" y="368" text-anchor="middle" class="t-strong">Boundary and session policy allow?</text>
+            <text x="185" y="386" text-anchor="middle" class="t-mono">only if they are present</text>
+
+            <rect class="allow" x="110" y="424" width="150" height="34" rx="8"/>
+            <text x="185" y="446" text-anchor="middle" class="t-strong t-ok">ALLOW</text>
+
+            <line class="wire" x1="185" y1="140" x2="185" y2="172" marker-end="url(#ah)"/><text x="194" y="161">no</text>
+            <line class="wire" x1="185" y1="226" x2="185" y2="258" marker-end="url(#ah)"/><text x="194" y="247">yes</text>
+            <line class="wire" x1="185" y1="312" x2="185" y2="344" marker-end="url(#ah)"/><text x="194" y="333">yes</text>
+            <line class="wire" x1="185" y1="398" x2="185" y2="422" marker-end="url(#ah)"/><text x="194" y="415">yes</text>
+
+            <rect class="deny" x="410" y="96" width="130" height="36" rx="8"/><text x="475" y="119" text-anchor="middle" class="t-strong t-bad">DENY</text>
+            <rect class="deny" x="410" y="182" width="130" height="36" rx="8"/><text x="475" y="205" text-anchor="middle" class="t-strong t-bad">DENY</text>
+            <rect class="deny" x="410" y="268" width="130" height="36" rx="8"/><text x="475" y="291" text-anchor="middle" class="t-strong t-bad">DENY (implicit)</text>
+            <rect class="deny" x="410" y="354" width="130" height="36" rx="8"/><text x="475" y="377" text-anchor="middle" class="t-strong t-bad">DENY</text>
+
+            <line class="wire" x1="310" y1="114" x2="406" y2="114" marker-end="url(#ah)"/><text x="358" y="106" text-anchor="middle">yes</text>
+            <line class="wire" x1="310" y1="200" x2="406" y2="200" marker-end="url(#ah)"/><text x="358" y="192" text-anchor="middle">no</text>
+            <line class="wire" x1="310" y1="286" x2="406" y2="286" marker-end="url(#ah)"/><text x="358" y="278" text-anchor="middle">no</text>
+            <line class="wire" x1="310" y1="372" x2="406" y2="372" marker-end="url(#ah)"/><text x="358" y="364" text-anchor="middle">no</text>
+          </svg>
+          </div>
+          <figcaption><b>Only two policy types grant access</b> (identity-based and resource-based). Everything else, SCPs, RCPs, boundaries and session policies, can only take permissions away. One explicit Deny anywhere ends the evaluation. Cross-account requests need an allow on both sides.</figcaption>
+        </figure>
+
+        <figure id="concept-vpc">
+          <h3>A two-AZ VPC: where each packet goes</h3>
+          <div class="scroll">
+          <svg viewBox="0 0 720 400" role="img" aria-label="VPC with public and private subnets in two AZs. Private subnets send internet traffic to the NAT gateway in their own AZ, which goes out through the internet gateway. S3 traffic goes through a free gateway endpoint instead.">
+            <defs>
+              <marker id="ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="head" d="M0,0 L10,5 L0,10 z"/></marker>
+              <marker id="ah2a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="head-acc" d="M0,0 L10,5 L0,10 z"/></marker>
+            </defs>
+            <rect class="box-soft" x="230" y="8" width="120" height="32" rx="16"/><text x="290" y="29" text-anchor="middle" class="t-strong">Internet</text>
+
+            <rect class="zone" x="20" y="70" width="540" height="316" rx="12"/>
+            <text x="36" y="92" class="t-mono">VPC 10.0.0.0/16</text>
+            <rect class="acc-box" x="250" y="56" width="80" height="28" rx="6"/><text x="290" y="75" text-anchor="middle" class="t-strong">IGW</text>
+            <line class="wire" x1="290" y1="56" x2="290" y2="42" marker-end="url(#ah2)"/>
+
+            <rect class="zone" x="36" y="104" width="250" height="268" rx="10"/><text x="50" y="124" class="t-mono">AZ a</text>
+            <rect class="zone" x="296" y="104" width="250" height="268" rx="10"/><text x="310" y="124" class="t-mono">AZ b</text>
+
+            <rect class="box" x="50" y="134" width="222" height="86" rx="8"/><text x="62" y="152" class="t-mono">public 10.0.0.0/24 · 0.0.0.0/0 → IGW</text>
+            <rect class="acc-box" x="64" y="164" width="96" height="40" rx="6"/><text x="112" y="189" text-anchor="middle">NAT GW a</text>
+            <rect class="box-soft" x="170" y="164" width="88" height="40" rx="6"/><text x="214" y="189" text-anchor="middle">ALB node</text>
+
+            <rect class="box" x="310" y="134" width="222" height="86" rx="8"/><text x="322" y="152" class="t-mono">public 10.0.1.0/24 · 0.0.0.0/0 → IGW</text>
+            <rect class="acc-box" x="324" y="164" width="96" height="40" rx="6"/><text x="372" y="189" text-anchor="middle">NAT GW b</text>
+            <rect class="box-soft" x="430" y="164" width="88" height="40" rx="6"/><text x="474" y="189" text-anchor="middle">ALB node</text>
+
+            <rect class="box" x="50" y="262" width="222" height="96" rx="8"/><text x="62" y="280" class="t-mono">private 10.0.10.0/24 · 0.0.0.0/0 → NAT a</text>
+            <rect class="box-soft" x="96" y="296" width="130" height="44" rx="6"/><text x="161" y="323" text-anchor="middle">App / RDS</text>
+
+            <rect class="box" x="310" y="262" width="222" height="96" rx="8"/><text x="322" y="280" class="t-mono">private 10.0.11.0/24 · 0.0.0.0/0 → NAT b</text>
+            <rect class="box-soft" x="356" y="296" width="130" height="44" rx="6"/><text x="421" y="323" text-anchor="middle">App / RDS</text>
+
+            <line class="wire" x1="112" y1="296" x2="112" y2="206" marker-end="url(#ah2)"/><text x="118" y="246">internet-bound</text>
+            <line class="wire" x1="372" y1="296" x2="372" y2="206" marker-end="url(#ah2)"/><text x="378" y="246">internet-bound</text>
+            <path class="wire" d="M112 164 L112 146 Q112 130 128 116 L250 74" marker-end="url(#ah2)"/>
+            <path class="wire" d="M372 164 L372 146 Q372 130 356 116 L330 78" marker-end="url(#ah2)"/>
+
+            <rect class="az-box" x="596" y="292" width="110" height="52" rx="8"/><text x="651" y="315" text-anchor="middle" class="t-strong">Amazon S3</text><text x="651" y="333" text-anchor="middle" class="t-mono">regional service</text>
+            <path class="wire-dash" d="M486 318 L592 318" marker-end="url(#ah2a)"/>
+            <text x="540" y="306" text-anchor="middle" class="t-acc">gateway</text>
+            <text x="540" y="338" text-anchor="middle" class="t-acc">endpoint</text>
+          </svg>
+          </div>
+          <figcaption><b>A subnet is "public" only because its route table points to the internet gateway.</b> Each private subnet sends internet traffic to the NAT gateway <b>in its own AZ</b>, so one AZ failing doesn't cut the other's egress and you avoid cross-AZ charges. S3 traffic takes the free gateway endpoint (a prefix-list route) instead of the NAT.</figcaption>
+        </figure>
+
+        <figure id="concept-sg-nacl">
+          <h3>Security group vs network ACL on one request</h3>
+          <div class="scroll">
+          <svg viewBox="0 0 720 250" role="img" aria-label="A request passes the NACL inbound rule and the security group inbound rule. The response is allowed automatically by the stateful security group but must match a NACL outbound rule for ephemeral ports.">
+            <defs>
+              <marker id="ah3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="head" d="M0,0 L10,5 L0,10 z"/></marker>
+            </defs>
+            <rect class="box-soft" x="16" y="88" width="100" height="70" rx="8"/><text x="66" y="128" text-anchor="middle" class="t-strong">Client</text>
+            <rect class="zone" x="170" y="20" width="530" height="210" rx="10"/><text x="184" y="40" class="t-mono">subnet</text>
+            <rect class="box" x="196" y="52" width="170" height="160" rx="8"/>
+            <text x="281" y="74" text-anchor="middle" class="t-strong">Network ACL</text>
+            <text x="281" y="92" text-anchor="middle" class="t-mono">subnet edge · stateless</text>
+            <rect class="box" x="400" y="52" width="170" height="160" rx="8"/>
+            <text x="485" y="74" text-anchor="middle" class="t-strong">Security group</text>
+            <text x="485" y="92" text-anchor="middle" class="t-mono">ENI · stateful</text>
+            <rect class="box-soft" x="600" y="88" width="88" height="70" rx="8"/><text x="644" y="128" text-anchor="middle" class="t-strong">Instance</text>
+
+            <line class="wire" x1="116" y1="112" x2="594" y2="112" marker-end="url(#ah3)"/>
+            <text x="150" y="104" text-anchor="middle" class="t-mono">:443</text>
+            <text x="281" y="132" text-anchor="middle" class="t-ok">inbound rule 443 ✓</text>
+            <text x="485" y="132" text-anchor="middle" class="t-ok">inbound rule 443 ✓</text>
+
+            <line class="wire" x1="600" y1="176" x2="122" y2="176" marker-end="url(#ah3)"/>
+            <text x="150" y="168" text-anchor="middle" class="t-mono">:49152</text>
+            <text x="281" y="196" text-anchor="middle" class="t-bad">needs outbound rule</text>
+            <text x="281" y="211" text-anchor="middle" class="t-bad">1024–65535</text>
+            <text x="485" y="196" text-anchor="middle" class="t-ok">return traffic</text>
+            <text x="485" y="211" text-anchor="middle" class="t-ok">allowed automatically</text>
+          </svg>
+          </div>
+          <figcaption><b>The response leaves on an ephemeral port.</b> The security group remembers the connection and lets it out. The NACL does not remember anything, so without an outbound rule for 1024–65535 the flow log shows the request as ACCEPT and the response as REJECT. Only the NACL can deny a specific IP.</figcaption>
+        </figure>
+
+        <figure id="concept-dr">
+          <h3>Disaster recovery: what runs in the recovery Region</h3>
+          <div class="scroll">
+          <svg viewBox="0 0 720 260" role="img" aria-label="Four DR strategies from cheapest to most expensive. Backup and restore: backups only, no compute. Pilot light: live replicated data, compute off. Warm standby: live data and small running compute. Active/active: live data and full compute serving traffic.">
+            <defs>
+              <marker id="ah4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="head" d="M0,0 L10,5 L0,10 z"/></marker>
+            </defs>
+            <text x="20" y="74" class="t-mono">data</text>
+            <text x="20" y="118" class="t-mono">compute</text>
+
+            <g>
+              <text x="146" y="30" text-anchor="middle" class="t-strong">Backup and restore</text>
+              <rect class="zone" x="80" y="56" width="132" height="28" rx="5"/><rect class="fill-line" x="80" y="56" width="44" height="28" rx="5"/><text x="146" y="75" text-anchor="middle" class="t-mono">backup copies</text>
+              <rect class="zone" x="80" y="100" width="132" height="28" rx="5"/><text x="146" y="119" text-anchor="middle" class="t-mono">none</text>
+              <text x="146" y="160" text-anchor="middle">RPO hours</text><text x="146" y="178" text-anchor="middle">RTO up to a day</text>
+            </g>
+            <g>
+              <text x="306" y="30" text-anchor="middle" class="t-strong">Pilot light</text>
+              <rect class="acc-box" x="240" y="56" width="132" height="28" rx="5"/><text x="306" y="75" text-anchor="middle" class="t-mono">replicated, live</text>
+              <rect class="zone" x="240" y="100" width="132" height="28" rx="5"/><text x="306" y="119" text-anchor="middle" class="t-mono">off (AMIs, IaC)</text>
+              <text x="306" y="160" text-anchor="middle">RPO minutes</text><text x="306" y="178" text-anchor="middle">RTO tens of minutes</text>
+            </g>
+            <g>
+              <text x="466" y="30" text-anchor="middle" class="t-strong">Warm standby</text>
+              <rect class="acc-box" x="400" y="56" width="132" height="28" rx="5"/><text x="466" y="75" text-anchor="middle" class="t-mono">replicated, live</text>
+              <rect class="zone" x="400" y="100" width="132" height="28" rx="5"/><rect class="fill-acc" x="400" y="100" width="46" height="28" rx="5"/><text x="489" y="119" text-anchor="middle" class="t-mono">small, running</text>
+              <text x="466" y="160" text-anchor="middle">RPO seconds</text><text x="466" y="178" text-anchor="middle">RTO minutes</text>
+            </g>
+            <g>
+              <text x="626" y="30" text-anchor="middle" class="t-strong">Active/active</text>
+              <rect class="acc-box" x="560" y="56" width="132" height="28" rx="5"/><text x="626" y="75" text-anchor="middle" class="t-mono">live, both sides</text>
+              <rect class="fill-acc" x="560" y="100" width="132" height="28" rx="5"/><text x="626" y="119" text-anchor="middle" class="t-mono" style="fill: var(--accent-ink)">full, serving</text>
+              <text x="626" y="160" text-anchor="middle">RPO ≈ 0</text><text x="626" y="178" text-anchor="middle">RTO ≈ 0</text>
+            </g>
+            <line class="wire" x1="80" y1="214" x2="692" y2="214" marker-end="url(#ah4)"/>
+            <text x="80" y="238" class="t-mono">cheaper, slower recovery</text>
+            <text x="692" y="238" text-anchor="end" class="t-mono">more cost, faster recovery</text>
+          </svg>
+          </div>
+          <figcaption><b>Pilot light and warm standby differ in readiness, not in data.</b> Both keep data replicated and live. Pilot light cannot serve until you start compute; warm standby already serves at reduced size and only scales up. Choose the cheapest strategy that meets the business RPO and RTO. (Well-Architected REL13-BP02)</figcaption>
+        </figure>
+
+        <figure id="concept-remediation">
+          <h3>From signal to automatic fix</h3>
+          <div class="scroll">
+          <svg viewBox="0 0 720 250" role="img" aria-label="CloudWatch alarms, Config rules and GuardDuty findings send events to an EventBridge rule. The rule notifies people through SNS and fixes the problem through Lambda or a Systems Manager Automation runbook, each of which needs permission to be invoked.">
+            <defs>
+              <marker id="ah5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="head" d="M0,0 L10,5 L0,10 z"/></marker>
+            </defs>
+            <rect class="box" x="16" y="24" width="170" height="44" rx="8"/><text x="101" y="44" text-anchor="middle" class="t-strong">CloudWatch alarm</text><text x="101" y="60" text-anchor="middle" class="t-mono">state → ALARM</text>
+            <rect class="box" x="16" y="102" width="170" height="44" rx="8"/><text x="101" y="122" text-anchor="middle" class="t-strong">Config rule</text><text x="101" y="138" text-anchor="middle" class="t-mono">NON_COMPLIANT</text>
+            <rect class="box" x="16" y="180" width="170" height="44" rx="8"/><text x="101" y="200" text-anchor="middle" class="t-strong">GuardDuty / CloudTrail</text><text x="101" y="216" text-anchor="middle" class="t-mono">finding / API event</text>
+
+            <rect class="acc-box" x="276" y="94" width="160" height="60" rx="10"/><text x="356" y="120" text-anchor="middle" class="t-strong">EventBridge rule</text><text x="356" y="138" text-anchor="middle" class="t-mono">pattern must match</text>
+
+            <path class="wire" d="M186 46 C230 46 236 112 272 116" marker-end="url(#ah5)"/>
+            <line class="wire" x1="186" y1="124" x2="272" y2="124" marker-end="url(#ah5)"/>
+            <path class="wire" d="M186 202 C230 202 236 136 272 132" marker-end="url(#ah5)"/>
+
+            <rect class="box" x="530" y="36" width="174" height="48" rx="8"/><text x="617" y="56" text-anchor="middle" class="t-strong">SNS topic</text><text x="617" y="73" text-anchor="middle" class="t-mono">email, chat, pager</text>
+            <rect class="box" x="530" y="150" width="174" height="60" rx="8"/><text x="617" y="172" text-anchor="middle" class="t-strong">Lambda or SSM Automation</text><text x="617" y="190" text-anchor="middle" class="t-mono">e.g. close port 22,</text><text x="617" y="203" text-anchor="middle" class="t-mono">isolate instance</text>
+
+            <path class="wire" d="M436 112 C480 100 490 62 526 60" marker-end="url(#ah5)"/><text x="480" y="82" text-anchor="middle">notify</text>
+            <path class="wire" d="M436 136 C480 150 490 178 526 180" marker-end="url(#ah5)"/><text x="482" y="178" text-anchor="middle">remediate</text>
+            <text x="617" y="234" text-anchor="middle" class="t-bad">needs invoke permission / role</text>
+          </svg>
+          </div>
+          <figcaption><b>Detection and fixing are separate pieces joined by EventBridge.</b> If <span class="label">TriggeredRules</span> stays at 0 the event pattern is wrong (or the event is in another Region; IAM events are in us-east-1). If <span class="label">FailedInvocations</span> rises, the target lacks permission. Config rules can also call SSM Automation directly as remediation.</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROGRESS -->
+  <section id="v-progress" data-v="progress" hidden>
+    <div class="stack">
+      <div class="actions">
+        <div><span class="label">Saved in this browser only</span><h2>Progress</h2></div>
+        <div class="confirm" id="resetbox"><button class="btn" id="reset" type="button">Reset progress</button></div>
+      </div>
+      <div class="panel">
+        <div class="actions"><h3>By exam domain</h3>
+          <div class="legend"><span><i style="background:var(--accent)"></i>answered correctly</span><span><i style="background:var(--line)"></i>attempted</span></div>
+        </div>
+        <div class="bars" id="dombars"></div>
+      </div>
+      <div class="panel">
+        <h3>By guide module</h3>
+        <div class="bars" id="modbars"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+(() => {
+const KEY = "soa-drill-v1";
+const DOMAINS = { 0: "Foundations", 1: "Monitoring & performance", 2: "Reliability & continuity", 3: "Deployment & automation", 4: "Security & compliance", 5: "Networking & delivery" };
+const DSHORT = { 0: "Found.", 1: "D1", 2: "D2", 3: "D3", 4: "D4", 5: "D5" };
+const MODULES = { "00": "Mental model", "01": "Identity", "02": "Networking", "03": "Compute", "04": "Storage & DBs", "05": "Monitoring", "06": "Reliability & DR", "07": "Deployment", "08": "Security", "09": "Cost & governance", "10": "Sovereignty" };
+const CONCEPTS = { "iam-eval": "Allow or Deny", "vpc": "Two-AZ VPC", "sg-nacl": "SG vs NACL", "dr": "DR strategies", "remediation": "Signal to fix" };
+const LETTERS = "ABCDEF";
+
+const $ = (s, r = document) => r.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+function load() { try { return JSON.parse(localStorage.getItem(KEY)) || { q: {}, c: {} }; } catch { return { q: {}, c: {} }; } }
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S.store)); } catch {} }
+
+const S = {
+  questions: [], cards: [], store: load(), view: "practice",
+  f: { modules: new Set(), domains: new Set(), mode: "all", size: 10 },
+  session: null, picked: new Set(),
+  deck: { list: [], i: 0, module: "all" }
+};
+
+/* ---------- routing ---------- */
+function route() {
+  const h = (location.hash || "#practice").slice(1);
+  let view = h, scrollTo = null;
+  if (h.startsWith("concept-")) { view = "concepts"; scrollTo = h; }
+  if (!["practice", "cards", "concepts", "progress"].includes(view)) view = "practice";
+  S.view = view;
+  document.querySelectorAll("[data-v]").forEach(el => el.hidden = el.dataset.v !== view);
+  document.querySelectorAll(".tabs a").forEach(a => a.setAttribute("aria-current", a.dataset.view === view ? "page" : "false"));
+  if (view === "progress") renderProgress();
+  if (view === "cards") renderCard();
+  if (scrollTo) requestAnimationFrame(() => document.getElementById(scrollTo)?.scrollIntoView({ block: "start" }));
+}
+window.addEventListener("hashchange", route);
+
+/* ---------- filters ---------- */
+function renderFilters() {
+  const dcount = {}, mcount = {};
+  S.questions.forEach(q => { dcount[q.domain] = (dcount[q.domain] || 0) + 1; mcount[q.module] = (mcount[q.module] || 0) + 1; });
+  $("#domains").innerHTML = Object.keys(DOMAINS).filter(d => dcount[d]).map(d =>
+    `<button type="button" class="chip" data-d="${d}" aria-pressed="${S.f.domains.has(+d)}" title="${esc(DOMAINS[d])}">${d == 0 ? "Found." : "D" + d} · ${dcount[d]}</button>`).join("");
+  $("#modules").innerHTML = Object.keys(MODULES).filter(m => mcount[m]).map(m =>
+    `<button type="button" class="chip" data-m="${m}" aria-pressed="${S.f.modules.has(m)}" title="${esc(MODULES[m])}">${m} ${esc(MODULES[m])}</button>`).join("");
+  updatePoolInfo();
+}
+function pool() {
+  return S.questions.filter(q =>
+    (!S.f.domains.size || S.f.domains.has(q.domain)) &&
+    (!S.f.modules.size || S.f.modules.has(q.module)) &&
+    (S.f.mode === "all" ||
+     (S.f.mode === "unseen" && !S.store.q[q.id]) ||
+     (S.f.mode === "mistakes" && S.store.q[q.id] && S.store.q[q.id].last === false)));
+}
+function updatePoolInfo() {
+  const n = pool().length;
+  $("#poolinfo").textContent = n ? `${n} question${n === 1 ? "" : "s"} match these settings.` :
+    S.f.mode === "mistakes" ? "No open mistakes here. Nice." : "No questions match. Clear a filter.";
+  $("#start").disabled = !n;
+}
+document.addEventListener("click", e => {
+  const d = e.target.closest("[data-d]"), m = e.target.closest("[data-m]"), md = e.target.closest("[data-mode]");
+  if (d) { const v = +d.dataset.d; S.f.domains.has(v) ? S.f.domains.delete(v) : S.f.domains.add(v); d.setAttribute("aria-pressed", S.f.domains.has(v)); updatePoolInfo(); }
+  if (m) { const v = m.dataset.m; S.f.modules.has(v) ? S.f.modules.delete(v) : S.f.modules.add(v); m.setAttribute("aria-pressed", S.f.modules.has(v)); updatePoolInfo(); }
+  if (md) { S.f.mode = md.dataset.mode; document.querySelectorAll("[data-mode]").forEach(b => b.setAttribute("aria-pressed", b === md)); updatePoolInfo(); }
+});
+$("#size").addEventListener("change", e => { S.f.size = +e.target.value; });
+$("#start").addEventListener("click", () => { startSession(); if (matchMedia("(max-width: 860px)").matches) $("#filters").open = false; });
+
+/* ---------- practice ---------- */
+function startSession(ids) {
+  const list = ids || shuffle(pool()).slice(0, S.f.size).map(q => q.id);
+  if (!list.length) return;
+  S.session = { ids: list, i: 0, results: {} };
+  S.picked = new Set();
+  renderQuestion();
+}
+const byId = id => S.questions.find(q => q.id === id);
+const sameSet = (a, b) => a.length === b.length && a.every(x => b.includes(x));
+
+function renderQuestion() {
+  const s = S.session, stage = $("#stage");
+  if (!s) return;
+  if (s.i >= s.ids.length) return renderSummary();
+  const q = byId(s.ids[s.i]), res = s.results[q.id], done = !!res;
+  const pct = Math.round((s.i + (done ? 1 : 0)) / s.ids.length * 100);
+  const opts = q.options.map((o, i) => {
+    let cls = "", why = "";
+    if (done) {
+      const isAns = q.answer.includes(i), chose = res.chosen.includes(i);
+      cls = isAns ? "right" : chose ? "wrong" : "other";
+      const tag = isAns ? (chose || !q.multi ? "Correct" : "Correct · missed") : chose ? "Your pick · wrong" : "Wrong";
+      why = `<span class="why"><b>${tag}</b>${esc(q.explain[i])}</span>`;
+    }
+    return `<li><button type="button" class="opt ${cls}" data-i="${i}" ${done ? "disabled" : ""} aria-pressed="${!done && S.picked.has(i)}">
+      <span class="key">${LETTERS[i]}</span><span>${esc(o)}${why}</span></button></li>`;
+  }).join("");
+  const reveal = done ? `
+    <div class="verdict ${res.correct ? "ok" : "bad"}"><span class="dot"></span>${res.correct ? "Correct." : "Not this time."} Read every option below, the wrong ones teach as much as the right one.</div>
+    <div class="insight">
+      <div><span class="label">The giveaway in the question</span><p>${esc(q.keyword)}</p></div>
+      <div class="az"><span class="label">Coming from Azure</span><p>${esc(q.azure)}</p></div>
+      <div><span class="label">Source <span class="conf">${esc(q.confidence)}</span></span><p><a href="${esc(q.source.url)}" target="_blank" rel="noopener">${esc(q.source.title)}</a></p></div>
+      ${q.concept ? `<div><span class="label">See the mechanism</span><p><a href="#concept-${q.concept}">Diagram: ${esc(CONCEPTS[q.concept])}</a></p></div>` : ""}
+    </div>` : "";
+  stage.innerHTML = `<article class="qcard">
+    <div class="meter" aria-hidden="true"><i style="width:${pct}%"></i></div>
+    <div class="qmeta">
+      <span class="label">Question ${s.i + 1} of ${s.ids.length}</span>
+      <span class="label">${q.module} ${esc(MODULES[q.module])}</span>
+      <span class="label">${q.domain ? "Domain " + q.domain + " · " : ""}${esc(DOMAINS[q.domain])}</span>
+      ${q.multi ? `<span class="multi">Choose ${q.answer.length}</span>` : ""}
+    </div>
+    <p class="qtext">${esc(q.q)}</p>
+    <ul class="opts">${opts}</ul>
+    ${reveal}
+    <div class="actions">
+      <span class="kbd"><kbd>1</kbd>–<kbd>${q.options.length}</kbd> choose · <kbd>Enter</kbd> ${done ? "next" : "check"}</span>
+      ${done ? `<button class="btn primary" id="next" type="button">${s.i + 1 < s.ids.length ? "Next question" : "See results"}</button>`
+             : q.multi ? `<button class="btn primary" id="check" type="button" ${S.picked.size === q.answer.length ? "" : "disabled"}>Check answer</button>` : ""}
+    </div>
+  </article>`;
+  if (done) $("#next")?.focus({ preventScroll: true });
+}
+function answer(q, chosen) {
+  const correct = sameSet(chosen, q.answer);
+  S.session.results[q.id] = { chosen, correct };
+  const r = S.store.q[q.id] || { seen: 0, ok: 0, bad: 0 };
+  r.seen++; correct ? r.ok++ : r.bad++; r.last = correct; r.at = Date.now();
+  S.store.q[q.id] = r; save();
+  S.picked = new Set();
+  renderQuestion();
+}
+function pick(i) {
+  const s = S.session; if (!s || s.i >= s.ids.length) return;
+  const q = byId(s.ids[s.i]); if (s.results[q.id] || i >= q.options.length) return;
+  if (!q.multi) return answer(q, [i]);
+  S.picked.has(i) ? S.picked.delete(i) : S.picked.size < q.answer.length && S.picked.add(i);
+  renderQuestion();
+}
+function check() { const q = byId(S.session.ids[S.session.i]); if (S.picked.size === q.answer.length) answer(q, [...S.picked].sort()); }
+function next() { S.session.i++; S.picked = new Set(); renderQuestion(); $("#stage").scrollIntoView({ block: "nearest" }); }
+
+$("#stage").addEventListener("click", e => {
+  const o = e.target.closest(".opt"); if (o && !o.disabled) return pick(+o.dataset.i);
+  if (e.target.closest("#check")) return check();
+  if (e.target.closest("#next")) return next();
+  if (e.target.closest("#newsess")) return startSession();
+  if (e.target.closest("#review")) return startSession(S.session.ids.filter(id => !S.session.results[id]?.correct));
+});
+document.addEventListener("keydown", e => {
+  if (e.target.matches("input, select, textarea") || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (S.view === "practice" && S.session && S.session.i < S.session.ids.length) {
+    const q = byId(S.session.ids[S.session.i]), done = !!S.session.results[q.id];
+    const n = "123456".indexOf(e.key), l = "abcdef".indexOf(e.key.toLowerCase());
+    if (!done && (n >= 0 || l >= 0) && e.key.length === 1) { e.preventDefault(); return pick(n >= 0 ? n : l); }
+    if (e.key === "Enter" && !e.target.closest("button")) { e.preventDefault(); return done ? next() : q.multi && check(); }
+  }
+  if (S.view === "cards") {
+    if (e.key === " " && !e.target.closest("button")) { e.preventDefault(); flip(); }
+    if (e.key === "ArrowRight") cardNext(true);
+    if (e.key === "ArrowLeft") cardNext(false);
+  }
+});
+
+function renderSummary() {
+  const s = S.session, ids = s.ids, ok = ids.filter(id => s.results[id]?.correct).length;
+  const byDom = {};
+  ids.forEach(id => { const q = byId(id), d = byDom[q.domain] ||= { ok: 0, n: 0 }; d.n++; if (s.results[id]?.correct) d.ok++; });
+  const miss = ids.length - ok;
+  $("#stage").innerHTML = `<article class="qcard summary">
+    <span class="label">Session complete</span>
+    <div class="actions"><div class="score">${ok}<span style="font-size:.45em;color:var(--muted)"> / ${ids.length}</span></div>
+      <div class="confirm">${miss ? `<button class="btn primary" id="review" type="button">Retry the ${miss} I missed</button>` : ""}<button class="btn" id="newsess" type="button">New session</button></div></div>
+    <div class="bars">${Object.keys(byDom).sort().map(d => bar(DOMAINS[d], byDom[d].ok / byDom[d].n, 1, `${byDom[d].ok}/${byDom[d].n}`)).join("")}</div>
+    <ul class="reslist">${ids.map(id => { const q = byId(id), c = s.results[id]?.correct;
+      return `<li><span class="m ${c ? "ok" : "bad"}">${c ? "✓" : "✗"}</span><span>${esc(q.q)}</span></li>`; }).join("")}</ul>
+  </article>`;
+}
+
+/* ---------- progress ---------- */
+function bar(name, acc, cov, num) {
+  return `<div class="bar"><span>${esc(name)}</span>
+    <div class="track"><span class="cov" style="width:${Math.round(cov * 100)}%"></span><span class="acc" style="width:${Math.round(acc * cov * 100)}%"></span></div>
+    <span class="num">${num}</span></div>`;
+}
+function stats(filterFn) {
+  const qs = S.questions.filter(filterFn);
+  let tried = 0, okNow = 0;
+  qs.forEach(q => { const r = S.store.q[q.id]; if (r) { tried++; if (r.last) okNow++; } });
+  return { total: qs.length, tried, okNow };
+}
+function renderProgress() {
+  const rows = (keys, label, fn) => keys.map(k => {
+    const s = stats(q => fn(q, k)); if (!s.total) return "";
+    const acc = s.tried ? s.okNow / s.tried : 0;
+    return bar(label(k), acc, s.tried / s.total, `${s.okNow}✓ ${s.tried}/${s.total}`);
+  }).join("");
+  $("#dombars").innerHTML = rows(Object.keys(DOMAINS), k => (k == 0 ? "" : "D" + k + " ") + DOMAINS[k], (q, k) => q.domain == k);
+  $("#modbars").innerHTML = rows(Object.keys(MODULES), k => k + " " + MODULES[k], (q, k) => q.module === k);
+}
+$("#resetbox").addEventListener("click", e => {
+  const box = $("#resetbox");
+  if (e.target.id === "reset") box.innerHTML = `<span class="hint">Delete all saved answers and cards?</span><button class="btn" id="rno" type="button">Keep</button><button class="btn primary" id="ryes" type="button" style="background:var(--bad);border-color:var(--bad)">Delete</button>`;
+  if (e.target.id === "rno" || e.target.id === "ryes") {
+    if (e.target.id === "ryes") { S.store = { q: {}, c: {} }; save(); renderProgress(); updatePoolInfo(); }
+    box.innerHTML = `<button class="btn" id="reset" type="button">Reset progress</button>`;
+  }
+});
+
+/* ---------- flashcards ---------- */
+function buildDeck() {
+  const m = S.deck.module;
+  S.deck.list = shuffle(S.cards.map((c, i) => i).filter(i => m === "all" || S.cards[i].module === m));
+  S.deck.i = 0; renderCard();
+}
+function renderCard() {
+  const d = S.deck, n = d.list.length;
+  $("#flash").classList.remove("on");
+  if (!n) { $("#f-front").textContent = "No cards"; return; }
+  const c = S.cards[d.list[d.i]];
+  $("#f-front").textContent = c.azure;
+  setTimeout(() => { $("#f-back").textContent = c.aws; $("#f-note").textContent = c.note; }, 120);
+  $("#cardpos").textContent = `${d.i + 1} / ${n}`;
+  $("#cardmeter").style.width = `${Math.round((d.i + 1) / n * 100)}%`;
+}
+function flip() { $("#flash").classList.toggle("on"); }
+function cardNext(knew) {
+  const d = S.deck; if (!d.list.length) return;
+  const idx = d.list[d.i], r = S.store.c[idx] || { ok: 0, again: 0 };
+  if (knew === true) r.ok++; else if (knew === false) { r.again++; d.list.push(idx); }
+  S.store.c[idx] = r; save();
+  d.i = Math.min(d.i + 1, d.list.length - 1); renderCard();
+}
+$("#flash").addEventListener("click", flip);
+$("#gotit").addEventListener("click", () => cardNext(true));
+$("#again").addEventListener("click", () => cardNext(false));
+$("#shuffle").addEventListener("click", buildDeck);
+$("#deck").addEventListener("change", e => { S.deck.module = e.target.value; buildDeck(); });
+
+/* ---------- boot ---------- */
+async function start(prev) {
+  try {
+    const [q, c] = await Promise.all([fetch("data/questions.json").then(r => r.json()), fetch("data/flashcards.json").then(r => r.json())]);
+    S.questions = q; S.cards = c;
+  } catch (err) {
+    $("#stage").innerHTML = `<p class="loading">The question bank didn't load. Reload the page to try again.</p>`; return;
+  }
+  const mods = [...new Set(S.cards.map(c => c.module))];
+  $("#deck").innerHTML = `<option value="all">All modules</option>` + mods.map(m => `<option value="${m}">${m} ${esc(MODULES[m])}</option>`).join("");
+  renderFilters();
+  if (prev && prev.session && prev.session.ids?.every(byId)) { S.session = prev.session; renderQuestion(); }
+  else startSession();
+  buildDeck();
+  route();
+}
+window.claude?.hot?.snapshot?.(() => ({ session: S.session }));
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+})();
+</script>
